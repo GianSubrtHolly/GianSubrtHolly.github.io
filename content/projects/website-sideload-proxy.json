@@ -1,15 +1,15 @@
 {
-  "title": "Blender Envrionments",
+  "title": "Blender Environments",
   "slug": "blender-environments",
   "category": "environmental",
-  "description": "A set of environments made with an envrionment assets I've created",
+  "description": "A set of environments made with environment assets I've created",
   "heroImage": "/assets/images/projects/BlenderEnvironment/gian-subrt-holly-finalrender-4 (1).jpg",
-  "heroAlt": "Shadow of the Colossus inspired envrionment",
+  "heroAlt": "Shadow of the Colossus inspired environment",
   "softwareIcons": [
     "BlenderIcon.webp"
   ],
   "softwareIconPlacement": "overlay",
-  "lede": "A set of environments made with an envrionment assets I've created",
+  "lede": "A set of environments made with environment assets I've created",
   "mainText": "This project was for my final level 3 UAL extended diploma hand in where i went above and beyond to get into University, over the years I have gone back into the scene and created other environments with the assets i created.",
   "role": "Artist",
   "tools": "Blender",

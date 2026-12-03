@@ -85,6 +85,9 @@
 .project-button-image.has-upload { background: #242725 !important; background-image: none !important; }
 .project-button-image > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; }
 .project-loading { color: var(--muted); font-family: "DM Mono", monospace; text-transform: uppercase; font-size: .65rem; }
+.project-load-error { grid-column: 1 / -1; padding: 24px 0; color: var(--muted); font-family: "DM Mono", monospace; font-size: .7rem; }
+.project-load-error p { margin: 0 0 12px; }
+.project-load-error a { color: var(--coral); text-decoration: underline; text-underline-offset: .25em; }
 @media (max-width: 700px) {
   .project-browser-page { padding: 50px 0 70px; }
   .project-browser-intro { display: block; margin-bottom: 30px; }
@@ -175,7 +178,7 @@ a { color: inherit; }
 .home-page .hero-title { max-width: none; font-size: clamp(2.5rem, 8.5vw, 8rem); line-height: .88; letter-spacing: -.09em; white-space: nowrap; }
 .home-section-kicker { display: flex; align-items: center; gap: 18px; margin: 0 0 28px; color: var(--coral); font-family: "DM Mono", monospace; font-size: .61rem; letter-spacing: .08em; text-transform: uppercase; }
 .home-page .hero .home-section-kicker { justify-content: space-between; max-width: 470px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
-.home-page .hero .home-section-kicker span:last-child { color: var(--muted); }
+.home-page .hero .home-section-kicker span:nth-child(2) { color: var(--muted); }
 .home-scroll-cue { display: inline-flex; align-items: center; gap: 18px; margin-top: auto; padding-top: 40px; color: var(--muted); font-family: "DM Mono", monospace; font-size: .61rem; letter-spacing: .06em; text-decoration: none; text-transform: uppercase; }
 .home-scroll-cue span:last-child { display: grid; width: 32px; height: 32px; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--acid); transition: transform .2s ease; }
 .home-scroll-cue:hover span:last-child { transform: translateY(4px); }

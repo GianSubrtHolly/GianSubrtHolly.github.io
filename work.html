@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
   <header class="site-header">
@@ -144,12 +144,28 @@
       });
     });
     fetch('content/projects.json')
-      .then((response) => response.json())
+      .then((response) => {
+        if (!response.ok) throw new Error(`Project data request failed: ${response.status}`);
+        return response.json();
+      })
       .then((data) => {
-        projects = Array.isArray(data.projects) ? data.projects : [];
+        if (!Array.isArray(data.projects)) throw new TypeError('Project data is missing the projects list.');
+        projects = data.projects;
         showCategory('materials');
       })
-      .catch(() => showCategory('materials'));
+      .catch((error) => {
+        console.error('Unable to load project data', error);
+        const errorState = document.createElement('div');
+        errorState.className = 'project-load-error';
+        errorState.setAttribute('role', 'alert');
+        const message = document.createElement('p');
+        message.textContent = 'Projects failed to load.';
+        const reload = document.createElement('a');
+        reload.href = window.location.href;
+        reload.textContent = 'Reload page';
+        errorState.append(message, reload);
+        projectList.replaceChildren(errorState);
+      });
   </script>
 </body>
 </html>

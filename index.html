@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
   <header class="site-header">
@@ -35,7 +35,7 @@
     </div>
 
     <section class="hero page-shell" data-home-scene="arrival">
-      <p class="home-section-kicker reveal delay-1"><span>Independent practice</span><span>Europe / Worldwide</span></p>
+      <p class="home-section-kicker reveal delay-1"><span>Portfolio website</span></p>
       <h1 class="hero-title reveal delay-1">Gian Subrt Holly</h1>
       <p class="hero-role reveal delay-2">Generalist 3D Artist / Technical Artist and Game Designer</p>
       <a class="home-scroll-cue" href="#home-about"><span>Scroll to explore</span><span aria-hidden="true">↓</span></a>
@@ -105,8 +105,12 @@
       }
       return `/assets/images/projects/${decodedSegments.join('/')}`;
     };
-    fetch('content/projects.json').then((response) => response.json()).then((data) => {
-      if (!Array.isArray(data.projects)) return;
+    fetch('content/projects.json').then((response) => {
+      if (!response.ok) throw new Error(`Project data request failed: ${response.status}`);
+      return response.json();
+    }).then((data) => {
+      if (!Array.isArray(data.projects)) throw new TypeError('Project data is missing the projects list.');
+      const recentProjectSlugs = ['talespire-environment', 'sheng-lam-models', 'rat-od'];
       const backdropImageSources = {
         'character-lighting': 'phone-box-envrionment',
         'cinematography-tool': 'room-lighting'
@@ -130,40 +134,54 @@
       });
 
       recentProjects.replaceChildren();
-      data.projects.slice(0, 3).forEach((project) => {
-        const slug = projectSlug(project.slug);
-        if (!slug) return;
-        const card = document.createElement('a');
-        card.className = 'project-button';
-        card.href = `project.html?slug=${encodeURIComponent(slug)}`;
-        const image = document.createElement('span');
-        image.className = 'project-button-image';
-        const cardImage = localProjectImage(project.cardImage);
-        if (cardImage) {
-          image.classList.add('has-upload');
-          image.style.background = '#242725';
-          image.style.backgroundImage = 'none';
-          const uploadedImage = document.createElement('img');
-          uploadedImage.src = cardImage;
-          uploadedImage.alt = `${String(project.title || 'Project')} preview`;
-          uploadedImage.style.position = 'absolute';
-          uploadedImage.style.inset = '0';
-          uploadedImage.style.width = '100%';
-          uploadedImage.style.height = '100%';
-          uploadedImage.style.objectFit = 'contain';
-          image.append(uploadedImage);
-        }
-        const label = document.createElement('span');
-        label.className = 'project-button-label';
-        const title = document.createElement('strong');
-        title.textContent = String(project.title || 'Untitled project');
-        const category = document.createElement('small');
-        category.textContent = categoryLabels[project.category] || 'Projects';
-        label.append(title, category);
-        card.append(image, label);
-        recentProjects.append(card);
-      });
-    }).catch(() => {});
+      recentProjectSlugs
+        .map((slug) => data.projects.find((project) => project.slug === slug))
+        .filter((project) => project && projectSlug(project.slug))
+        .forEach((project) => {
+          const slug = projectSlug(project.slug);
+          const card = document.createElement('a');
+          card.className = 'project-button';
+          card.href = `project.html?slug=${encodeURIComponent(slug)}`;
+          const image = document.createElement('span');
+          image.className = 'project-button-image';
+          const cardImage = localProjectImage(project.cardImage);
+          if (cardImage) {
+            image.classList.add('has-upload');
+            image.style.background = '#242725';
+            image.style.backgroundImage = 'none';
+            const uploadedImage = document.createElement('img');
+            uploadedImage.src = cardImage;
+            uploadedImage.alt = `${String(project.title || 'Project')} preview`;
+            uploadedImage.style.position = 'absolute';
+            uploadedImage.style.inset = '0';
+            uploadedImage.style.width = '100%';
+            uploadedImage.style.height = '100%';
+            uploadedImage.style.objectFit = 'contain';
+            image.append(uploadedImage);
+          }
+          const label = document.createElement('span');
+          label.className = 'project-button-label';
+          const title = document.createElement('strong');
+          title.textContent = String(project.title || 'Untitled project');
+          const category = document.createElement('small');
+          category.textContent = categoryLabels[project.category] || 'Projects';
+          label.append(title, category);
+          card.append(image, label);
+          recentProjects.append(card);
+        });
+    }).catch((error) => {
+      console.error('Unable to load project data', error);
+      const errorState = document.createElement('div');
+      errorState.className = 'project-load-error';
+      errorState.setAttribute('role', 'alert');
+      const message = document.createElement('p');
+      message.textContent = 'Recent projects failed to load.';
+      const reload = document.createElement('a');
+      reload.href = window.location.href;
+      reload.textContent = 'Reload page';
+      errorState.append(message, reload);
+      recentProjects.replaceChildren(errorState);
+    });
 
     const homePage = document.querySelector('.home-page');
     const sceneSections = document.querySelectorAll('[data-home-scene]');

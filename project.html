@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="styles.css?v=17">
 </head>
 <body>
   <header class="site-header"><a class="brand" href="index.html" aria-label="Gian Subrt Holly home">GSH<span class="brand-mark">+</span></a><nav class="site-nav" aria-label="Primary navigation"><a href="index.html">Home</a><a href="games.html">Games</a><a class="active" href="work.html">Projects</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="special-thanks.html">Special thanks</a></nav></header>
@@ -295,11 +295,28 @@
         });
       });
     }
-    fetch('content/projects.json').then((response) => response.json()).then((data) => {
-      const project = (data.projects || []).find((entry) => entry.slug === validSlug);
+    fetch('content/projects.json').then((response) => {
+      if (!response.ok) throw new Error(`Project data request failed: ${response.status}`);
+      return response.json();
+    }).then((data) => {
+      if (!Array.isArray(data.projects)) throw new TypeError('Project data is missing the projects list.');
+      const project = data.projects.find((entry) => entry.slug === validSlug);
       if (project) renderProject(project);
       else projectPage.innerHTML = '<h1>Project not found.</h1><a class="back-link" href="index.html">← Back to home</a>';
-    }).catch(() => { projectPage.innerHTML = '<h1>Project unavailable.</h1><a class="back-link" href="index.html">← Back to home</a>'; });
+    }).catch((error) => {
+      console.error('Unable to load project data', error);
+      const errorState = document.createElement('div');
+      errorState.className = 'project-load-error';
+      errorState.setAttribute('role', 'alert');
+      const message = document.createElement('h1');
+      message.textContent = 'Project failed to load.';
+      const reload = document.createElement('a');
+      reload.className = 'back-link';
+      reload.href = window.location.href;
+      reload.textContent = 'Reload page';
+      errorState.append(message, reload);
+      projectPage.replaceChildren(errorState);
+    });
   </script>
 </body>
 </html>
