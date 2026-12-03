@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
   <header class="site-header">
@@ -23,33 +23,62 @@
     </nav>
   </header>
 
-  <main>
-    <section class="hero page-shell">
+  <main class="home-page" data-scene="arrival">
+    <div class="home-atmosphere" aria-hidden="true">
+      <div class="home-atmosphere-wash home-atmosphere-wash--arrival"></div>
+      <div class="home-atmosphere-wash home-atmosphere-wash--about"></div>
+      <div class="home-atmosphere-wash home-atmosphere-wash--projects"></div>
+      <div class="home-atmosphere-wash home-atmosphere-wash--games"></div>
+      <div class="home-atmosphere-grid"></div>
+      <div class="home-atmosphere-orbit"><span></span><i></i></div>
+      <div class="home-art-stack" id="home-art-stack"></div>
+    </div>
+
+    <section class="hero page-shell" data-home-scene="arrival">
+      <p class="home-section-kicker reveal delay-1"><span>Independent practice</span><span>Europe / Worldwide</span></p>
       <h1 class="hero-title reveal delay-1">Gian Subrt Holly</h1>
       <p class="hero-role reveal delay-2">Generalist 3D Artist / Technical Artist and Game Designer</p>
+      <a class="home-scroll-cue" href="#home-about"><span>Scroll to explore</span><span aria-hidden="true">↓</span></a>
     </section>
 
-    <section class="about-home page-shell" aria-label="About me">
-      <div class="section-heading">
-      </div>
+    <section class="about-home page-shell" id="home-about" aria-label="About me" data-home-scene="about">
       <div class="about-home-grid">
-        <div class="portrait-placeholder" role="img" aria-label="Placeholder for a portrait photograph">
-          <span>Place your<br>portrait here</span>
-        </div>
         <div class="about-home-copy">
-          <p class="large-copy">I make images for games that give players somewhere worth getting lost in.</p>
-          <p>I'm Gian, a games artist working across visual development, environment design and art direction. This is a space for selected projects, experiments and the details behind how they were made.</p>
+          <p class="large-copy">I'm Gian</p>
+          <p>I'm a 3D generalist artist. I've worked in games art, games design, and technical art.</p>
+          <p>I'm aspiring to become a technical artist and/or a 3D material artist.</p>
+          <p>This is a place to document and show everything I've done on my journey.</p>
           <a class="text-link" href="about.html">More about me <span>↗</span></a>
         </div>
       </div>
     </section>
 
-    <section class="project-buttons page-shell" aria-labelledby="project-buttons-title">
+    <section class="project-buttons page-shell" aria-labelledby="project-buttons-title" data-home-scene="projects">
       <div class="section-heading">
-        <h2 id="project-buttons-title">Recent Projects</h2>
+        <div>
+          <h2 id="project-buttons-title">Recent Projects</h2>
+        </div>
         <a class="text-link projects-link" href="work.html">To Projects <span>↗</span></a>
       </div>
       <div class="project-button-grid" id="recent-projects"></div>
+    </section>
+
+    <section class="home-games page-shell" aria-labelledby="published-games-title" data-home-scene="games">
+      <div class="section-heading">
+        <div>
+          <h2 id="published-games-title">Published Games</h2>
+        </div>
+        <a class="text-link projects-link" href="games.html">All Games <span>↗</span></a>
+      </div>
+      <a class="game-card" href="cliffhangers.html">
+        <img class="game-card-image" src="assets/images/projects/Cliffhangers/tBisLp.png" alt="Cliffhangers artwork showing a character riding a log through an explosion">
+        <div class="game-card-copy">
+          <p class="project-index">01 / Published</p>
+          <h2>Cliffhangers</h2>
+          <p>An industry award-winning game made in 8 weeks, where my role was Co-Art Lead and Technical Artist.</p>
+          <span class="game-card-link">Explore the game <span aria-hidden="true">↗</span></span>
+        </div>
+      </a>
     </section>
 
   </main>
@@ -57,6 +86,7 @@
   <script>
     const categoryLabels = { materials: 'Materials', models: '3D Models', environmental: 'Environmental Art', lighting: 'Lighting Art', technical: 'Technical Art' };
     const recentProjects = document.querySelector('#recent-projects');
+    const artStack = document.querySelector('#home-art-stack');
     const projectSlug = (value) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(value || '')) ? String(value) : '';
     const localProjectImage = (value) => {
       const match = /^\/?assets\/images\/projects\/(.+)$/.exec(String(value || ''));
@@ -77,6 +107,28 @@
     };
     fetch('content/projects.json').then((response) => response.json()).then((data) => {
       if (!Array.isArray(data.projects)) return;
+      const backdropImageSources = {
+        'character-lighting': 'phone-box-envrionment',
+        'cinematography-tool': 'room-lighting'
+      };
+      const artProjects = data.projects.filter((project) => projectSlug(project.slug)).slice(0, 3).map((project) => {
+        const imageSource = data.projects.find((entry) => entry.slug === backdropImageSources[project.slug]);
+        return imageSource ? { ...project, cardImage: imageSource.cardImage } : project;
+      });
+      const mossyBrickProject = data.projects.find((project) => project.slug === 'mossy-brick-material');
+      [...artProjects, mossyBrickProject].filter(Boolean).forEach((project, index) => {
+        const imagePath = localProjectImage(project.cardImage);
+        if (!imagePath) return;
+        const panel = document.createElement('div');
+        panel.className = `home-art-panel home-art-panel--${index + 1}`;
+        const image = document.createElement('img');
+        image.src = imagePath;
+        image.alt = '';
+        image.loading = index === 0 ? 'eager' : 'lazy';
+        panel.append(image);
+        artStack.append(panel);
+      });
+
       recentProjects.replaceChildren();
       data.projects.slice(0, 3).forEach((project) => {
         const slug = projectSlug(project.slug);
@@ -112,11 +164,20 @@
         recentProjects.append(card);
       });
     }).catch(() => {});
+
+    const homePage = document.querySelector('.home-page');
+    const sceneSections = document.querySelectorAll('[data-home-scene]');
+    if ('IntersectionObserver' in window) {
+      const sceneObserver = new IntersectionObserver((entries) => {
+        const activeSection = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((left, right) => right.intersectionRatio - left.intersectionRatio)[0];
+        if (!activeSection) return;
+        homePage.dataset.scene = activeSection.target.dataset.homeScene;
+      }, { rootMargin: '-38% 0px -42% 0px', threshold: [0, 0.5, 1] });
+      sceneSections.forEach((section) => sceneObserver.observe(section));
+    }
   </script>
 
-  <footer class="site-footer page-shell">
-    <p>© 2026 Gian Subrt Holly</p>
-    <p>Based in Europe / Working worldwide</p>
-  </footer>
 </body>
 </html>

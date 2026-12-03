@@ -39,7 +39,7 @@ Prefer these tokens over new near-duplicate colors. Use dark gray (`#242725` / `
 
 ## Page and project patterns
 
-- The homepage uses a large name-led hero, a two-column introduction, then a three-column recent-project grid.
+- The homepage uses a large name-led hero, a text-only introduction, a three-column Recent Projects grid, and a Published Games feature over a sticky, scroll-responsive artwork backdrop. The backdrop changes composition and color by section, with independent low-amplitude idle motion that respects reduced-motion preferences.
 - Games use `.game-card`: artwork on the left, project summary on the right, and a simple border above and below.
 - Project browsing uses a category rail and a scrollable project list.
 - Individual CMS projects are rendered by `project.html` from `content/projects.json`; Pages CMS fields and section types are configured in `.pages.yml`. Reuse these section patterns instead of creating parallel project markup:
